@@ -1,0 +1,15 @@
+apiVersion: trustyai.opendatahub.io/v1alpha1
+kind: EvalHub
+metadata:
+  name: evalhub
+spec:
+  database:
+    type: postgresql
+    secret: evalhub-db-credentials
+  replicas: 1
+  providers:
+    - dev-garak-kfp
+    - garak-kfp
+  env:
+    - name: MLFLOW_TRACKING_URI
+      value: "https://mlflow.redhat-ods-applications.svc.cluster.local:8443"
