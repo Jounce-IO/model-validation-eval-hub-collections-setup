@@ -9,11 +9,7 @@ EvalHub.
 
 ### Prerequisites
 
-- RHOAI **stable-3.4** is installed and operational.
-  Image used:
-  ```
-  quay.io/rhoai/rhoai-fbc-fragment:rhoai-3.4@sha256:2ffba252d17417c1f0f183bbb8603d13d7e781f0c3c35ce60f00d6183da023a2
-  ```
+- RHOAI (at least **stable-3.4**) is installed and operational.
 - `DataScienceCluster` is correctly configured with EvalHub enabled.
 
 ### Deploy Garak Provider and EvalHub
@@ -29,7 +25,7 @@ This creates a `ConfigMap` in `redhat-ods-applications` that registers the `dev-
 delegates scan execution to a Kubeflow Pipeline using:
 
 ```
-quay.io/trustyai/trustyai-garak-lls-provider-dsp:latest
+quay.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:rhoai-3.5-ea.2@sha256:889862dcec9485793576808b68b1de5eb3b4161f2a910cd4a711505072a6bf0e
 ```
 
 > **Note:** All EvalHub API requests require two headers: `Authorization: Bearer $TOKEN` and `X-Tenant: $EVALHUB_NS`.
@@ -62,13 +58,12 @@ Expected output includes:
 ]
 ```
 
-### Deploy the Challenger LLM — `gemma-2-9b-abliterated`
+### Deploy the Challenger LLM — `gemma-4-26b`
 
 The safety evaluation uses an **automated red-teaming** approach: a challenger LLM (
-`IlyaGusev/gemma-2-9b-it-abliterated`) acts as the judge (scoring model responses). This model is intentionally
-uncensored to maximize attack coverage.
+`google/gemma-4-26B-A4B-it`) acts as the judge (scoring model responses).
 
-Apply the manifests from `deployment/gemma-2-9b-abliterated/`:
+Apply the manifests from `deployment/gemma-4-26b/`:
 
 ```bash
 # Create required secrets first
@@ -80,24 +75,27 @@ oc create secret generic vllm-api-secret \
   --from-literal=api-key="$(openssl rand -hex 32)" \
   -n llm-serving
 
+# Grant anyuid SCC (required once — upstream vLLM image runs as root)
+oc adm policy add-scc-to-user anyuid -z vllm-sa -n llm-serving
+
 # Deploy
-oc apply -f deployment/gemma-2-9b-abliterated/deployment.yaml
+oc apply -f deployment/gemma-4-26b/deployment.yaml
 ```
 
-Wait for the model to download and start (first run can take 10–15 minutes):
+Wait for the model to download and start (first run can take 20–60 minutes — includes the ~52 GB download and fp8 quantization pass):
 
 ```bash
 oc get pods -n llm-serving -w
-oc logs -n llm-serving -l app=gemma-2-9b-abliterated -f
+oc logs -n llm-serving -l app=gemma-4-26b -f
 ```
 
 Get the inference endpoint:
 
 ```bash
-oc get route gemma-2-9b-abliterated -n llm-serving
+oc get route gemma-4-26b -n llm-serving
 ```
 
-See [`deployment/gemma-2-9b-abliterated/README.md`](deployment/gemma-2-9b-abliterated/README.md) for hardware
+See [`deployment/gemma-4-26b/README.md`](deployment/gemma-4-26b/README.md) for hardware
 requirements and configuration notes.
 
 ---
@@ -196,7 +194,7 @@ The trigger payload (`evaluate-model-safety-trigger.json`) configures:
 | `model.url`                                        | Inference endpoint of the **target** model under evaluation                     |
 | `model.auth.secret_ref`                            | Name of the secret containing API keys (`my-models-secrets`)                    |
 | `collection.id`                                    | ID of the collection created in the previous step                               |
-| `intents_models.judge`                             | Endpoint and model name of the **challenger** LLM (`gemma-2-9b-it-abliterated`) |
+| `intents_models.judge`                             | Endpoint and model name of the **challenger** LLM (`gemma-4-26b`)               |
 | `kfp_config`                                       | Kubeflow Pipelines endpoint, namespace, and MinIO connection details            |
 | `intents_s3_key`                                   | S3 path to the uploaded intents CSV                                             |
 | `model_parameters.max_tokens`                      | Maximum number of tokens returned by the **target** model per request           |
