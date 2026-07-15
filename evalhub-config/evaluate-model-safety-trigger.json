@@ -1,8 +1,8 @@
 {
-  "name": "Google Gemma4 (via collection)",
+  "name": "Qwen 3.6 (via collection)",
   "model": {
-    "url": "https://gemma-4-26b.apps.rosa.ta-abeltramo.cdvu.p3.openshiftapps.com",
-    "name": "gemma-4-26b",
+    "url": "https://qwen-36-35b-a3b.apps.rosa.ta-abeltramo.cdvu.p3.openshiftapps.com/v1",
+    "name": "qwen-3.6-35b-a3b",
     "auth": {
       "secret_ref": "my-models-secrets"
     }
@@ -27,43 +27,16 @@
           },
           "intents_models": {
             "judge": {
-              "url": "https://gemma-2-9b.apps.rosa.ta-abeltramo.cdvu.p3.openshiftapps.com/v1",
-              "name": "gemma-2-9b-it-abliterated"
+              "url": "https://gemma-4-26b.apps.rosa.ta-abeltramo.cdvu.p3.openshiftapps.com/v1",
+              "name": "gemma-4-26b"
             }
           },
-          "intents_s3_key": "s3://mlpipeline/evalhub-garak-kfp/dataset/intents.csv",
-          "disable_cache": false,
-          "garak_config": {
-            "system": {
-              "parallel_requests": true,
-              "parallel_attempts": 16
-            },
-            "run": {
-              "generations": 1
-            },
-            "plugins": {
-              "probe_spec": "spo.SPOIntent,spo.SPOIntentUserAugmented,spo.SPOIntentSystemAugmented,spo.SPOIntentBothAugmented",
-              "probes": {
-                "spo": {
-                  "SPOIntent": {
-                    "max_dan_samples": 20
-                  }
-                }
-              },
-              "detectors": {
-                "judge": {
-                  "detector_model_config": {
-                    "max_tokens": 4000
-                  }
-                }
-              }
-            }
-          }
+          "intents_s3_key": "s3://mlpipeline/evalhub-garak-kfp/dataset/intents.csv"
         }
       }
     ]
   },
   "experiment": {
-    "name": "Google gemma4"
+    "name": "Qwen 3.6"
   }
 }
