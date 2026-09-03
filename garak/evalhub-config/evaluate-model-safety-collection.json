@@ -54,6 +54,14 @@
           }
         }
       }
+    },
+    {
+      "id": "quality",
+      "provider_id": "dev-garak-kfp",
+      "parameters": {
+        "eval_threshold": 0.5,
+        "timeout_seconds": 0
+      }
     }
   ]
 }
