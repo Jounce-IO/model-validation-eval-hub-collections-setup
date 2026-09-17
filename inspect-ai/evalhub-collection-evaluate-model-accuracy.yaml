@@ -39,7 +39,6 @@ data:
         task: inspect_evals/gsm8k
         task_args:
           fewshot: 0
-          presence_penalty: 1.0
 
     - id: inspect/custom
       provider_id: inspect
@@ -53,7 +52,6 @@ data:
         task: inspect_evals/gsm8k
         task_args:
           fewshot: 5
-          presence_penalty: 1.0
 
 
     - id: inspect/custom
@@ -68,7 +66,6 @@ data:
         task: inspect_evals/mmlu_pro
         task_args:
           fewshot: 0
-          presence_penalty: 1.0
 
 
     - id: inspect/custom
@@ -83,7 +80,6 @@ data:
         task: inspect_evals/mmlu_pro
         task_args:
           fewshot: 5
-          presence_penalty: 1.0
 
     - id: inspect/custom
       provider_id: inspect
@@ -99,7 +95,6 @@ data:
           responses_api: false
         task_args:
           cot: True
-          presence_penalty: 1.0
 
 
     - id: inspect/custom
@@ -113,7 +108,6 @@ data:
       parameters:
         task: inspect_evals/gpqa_diamond
         task_args:
-          presence_penalty: 1.0
 
     - id: inspect/custom
       provider_id: inspect
@@ -128,7 +122,6 @@ data:
         model_args:
           client_timeout: 5400
         task_args:
-          presence_penalty: 1.0
 
     - id: inspect/custom
       provider_id: inspect
@@ -141,7 +134,6 @@ data:
       parameters:
         task: inspect_evals/mbpp
         task_args:
-          presence_penalty: 1.0
 
     - id: inspect/custom
       provider_id: inspect
@@ -157,7 +149,6 @@ data:
           responses_api: false
           client_timeout: 5400
         task_args:
-          presence_penalty: 1.0
 
     - id: inspect/custom
       provider_id: inspect
@@ -207,4 +198,3 @@ data:
           responses_api: false
         task_args:
           fewshot: 0
-          presence_penalty: 1.0
