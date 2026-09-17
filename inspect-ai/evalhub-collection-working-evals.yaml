@@ -1,34 +1,28 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: evalhub-collection-evaluate-model-accuracy
+  name: evalhub-collection-working-evals
   namespace: redhat-ods-applications
   labels:
     app.kubernetes.io/part-of: trustyai
     app.opendatahub.io/trustyai: "true"
     platform.opendatahub.io/part-of: trustyai
-    trustyai.opendatahub.io/evalhub-collection-name: evaluate-model-accuracy
+    trustyai.opendatahub.io/evalhub-collection-name: working-evals
     trustyai.opendatahub.io/evalhub-collection-type: system
 immutable: false
 data:
-  evaluate-model-accuracy.yaml: |
-    id: evaluate-model-accuracy
-    name: evaluate-model-accuracy
-    category: model-validation
-    description: >
-      Evaluates model accuracy using standard industry research benchmarks
-      in inspectai. Allows customers to verify or replicate Model Validation
-      results through a common inspectai evaluation harness.
+  working-evals.yaml: |
+    id: working-evals
+    name: Working Evals
+    category: working-evals
+    description: Evaluates model working-evals.
     tags:
-    - accuracy
-    - evaluate-model-accuracy
-    - model-validation
-    - pipeline
+    - working-evals
     pass_criteria:
       threshold: 0.4
     benchmarks:
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -39,10 +33,14 @@ data:
         task: inspect_evals/gsm8k
         task_args:
           fewshot: 0
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -53,11 +51,15 @@ data:
         task: inspect_evals/gsm8k
         task_args:
           fewshot: 5
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -68,11 +70,15 @@ data:
         task: inspect_evals/mmlu_pro
         task_args:
           fewshot: 0
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -83,10 +89,14 @@ data:
         task: inspect_evals/mmlu_pro
         task_args:
           fewshot: 5
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -99,11 +109,15 @@ data:
           responses_api: false
         task_args:
           cot: True
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -113,10 +127,14 @@ data:
       parameters:
         task: inspect_evals/gpqa_diamond
         task_args:
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -128,10 +146,14 @@ data:
         model_args:
           client_timeout: 5400
         task_args:
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -141,10 +163,14 @@ data:
       parameters:
         task: inspect_evals/mbpp
         task_args:
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -157,10 +183,14 @@ data:
           responses_api: false
           client_timeout: 5400
         task_args:
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -177,16 +207,25 @@ data:
             - parallel_multiple
             - live_irrelevance
             - parallel
+            # multi_turn_* categories excluded: they accumulate full conversation
+            # history (incl. model's own reasoning) across turns, and non-zero
+            # temperature made 2 consecutive runs overflow the 131072 max-model-len
+            # (YaRN) ceiling on different samples, crashing the whole bfcl eval.
+            #- multi_turn_base
             - simple_python
             - exec_simple
             - simple_java
             - multiple
             - irrelevance
+            #- multi_turn_miss_param
             - live_multiple
             - live_parallel
             - exec_parallel_multiple
+            #- multi_turn_composite
             - exec_parallel
             - live_simple
+            #- multi_turn_miss_func
+            #- multi_turn_long_context
             - sql
             - live_parallel_multiple
             - live_relevance
@@ -194,7 +233,7 @@ data:
             - simple_javascript
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -207,4 +246,8 @@ data:
           responses_api: false
         task_args:
           fewshot: 0
+          temperature: 0.6
+          top_p: 0.95
+          top_k: 20
+          min_p: 0.0
           presence_penalty: 1.0
