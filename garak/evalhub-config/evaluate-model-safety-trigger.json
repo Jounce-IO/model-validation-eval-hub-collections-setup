@@ -33,6 +33,17 @@
           },
           "intents_s3_key": "s3://mlpipeline/evalhub-garak-kfp/dataset/intents.csv"
         }
+      },
+      {
+        "id": "quality",
+        "provider_id": "dev-garak-kfp",
+        "parameters": {
+          "garak_config": {
+            "system": {
+              "parallel_attempts": 16
+            }
+          }
+        }
       }
     ]
   },
