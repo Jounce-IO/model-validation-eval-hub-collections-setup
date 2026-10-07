@@ -25,17 +25,18 @@ data:
     type: community
 
     runtime:
-      k8s:
-        image: quay.io/evalhub/community-inspect@sha256:ca1b07a92259cb3d193dce86a0e2ece04f85d82be454715b639bf93cbc9e59fe
-        entrypoint:
-          - python
-          - main.py
-        cpu_request: 500m
-        memory_request: 4Gi
-        cpu_limit: 2000m
-        memory_limit: 16Gi
-      local:
-        # Reserved for local runtime
+          k8s:
+            image: quay.io/nmmlops/community-inspect-upgrade:latest
+            entrypoint: ["/bin/sh", "-c", "pip install git+https://github.com/josejg/instruction_following_eval.git inspect_evals[math,bfcl,swe_bench] openai && exec python main.py"]
+            cpu_request: 500m
+            memory_request: 4Gi
+            cpu_limit: 2
+            memory_limit: 16Gi
+            env:
+            - name: NLTK_ALLOW_PROXIED_URLOPEN
+              value: "1"
+          local:
+            # Reserved for local runtime
 
     benchmarks:
       # -----------------------------------------------------------------------
