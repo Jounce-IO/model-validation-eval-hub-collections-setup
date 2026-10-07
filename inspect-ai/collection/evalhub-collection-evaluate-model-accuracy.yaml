@@ -28,7 +28,7 @@ data:
       threshold: 0.4
     benchmarks:
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -41,7 +41,7 @@ data:
           fewshot: 0
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -53,9 +53,8 @@ data:
         task_args:
           fewshot: 5
 
-
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -67,9 +66,8 @@ data:
         task_args:
           fewshot: 0
 
-
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -82,7 +80,7 @@ data:
           fewshot: 5
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -96,9 +94,8 @@ data:
         task_args:
           cot: True
 
-
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -107,10 +104,9 @@ data:
         threshold: 0.5
       parameters:
         task: inspect_evals/gpqa_diamond
-        task_args:
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -121,10 +117,9 @@ data:
         task: inspect_evals/humaneval
         model_args:
           client_timeout: 5400
-        task_args:
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -133,10 +128,9 @@ data:
         threshold: 0.9
       parameters:
         task: inspect_evals/mbpp
-        task_args:
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -148,10 +142,9 @@ data:
         model_args:
           responses_api: false
           client_timeout: 5400
-        task_args:
 
     - id: inspect/custom
-      provider_id: inspect
+      provider_id: custom-inspect
       weight: 1
       primary_score:
         metric: accuracy
@@ -183,18 +176,3 @@ data:
             - live_relevance
             - exec_multiple
             - simple_javascript
-
-    - id: inspect/custom
-      provider_id: inspect
-      weight: 1
-      primary_score:
-        metric: accuracy
-        lower_is_better: false
-      pass_criteria:
-        threshold: 0.5
-      parameters:
-        task: inspect_evals/niah
-        model_args:
-          responses_api: false
-        task_args:
-          fewshot: 0
