@@ -199,12 +199,10 @@ jq --arg collection_id "$COLLECTION_ID" --arg model_url "$MODEL_URL" \
 ```
 
 The example uses the in-cluster DSPA HTTP endpoint on port `8888`. Replace its namespace, S3 secret, and endpoint for
-other environments. On EvalHub 3.5.1, one `intents` override supplies the KFP settings and
-`garak_config.system.parallel_attempts: 16` to both benchmarks because they use the same provider ID. The collection's
-intents defaults retain its full Garak configuration; quality receives the shared `parallel_attempts` setting alongside
-its own `eval_threshold` and `timeout_seconds` defaults. The quality pipeline ignores the intents dataset settings.
-This cross-benchmark parameter behavior changes with [EvalHub PR #1025](https://github.com/eval-hub/eval-hub/pull/1025);
-after upgrading EvalHub, provide a separate `quality` override with its own complete `kfp_config` and `garak_config`.
+other environments. On EvalHub 3.5.1, one `intents` override supplies the shared KFP settings to both benchmarks
+because they use the same provider ID. The quality pipeline ignores the intents dataset settings. This behavior changes
+with [EvalHub PR #1025](https://github.com/eval-hub/eval-hub/pull/1025); after upgrading EvalHub, provide a separate
+`quality` override with its own complete `kfp_config`.
 
 The trigger payload (`evaluate-model-safety-trigger.json`) configures:
 
