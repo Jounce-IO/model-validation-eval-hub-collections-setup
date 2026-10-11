@@ -18,9 +18,7 @@
             "endpoint": "http://ds-pipeline-dspa.evalhub-tenant.svc.cluster.local:8888",
             "model_url": "https://qwen-36-35b-a3b.apps.rosa.ta-abeltramo.cdvu.p3.openshiftapps.com/v1",
             "namespace": "evalhub-tenant",
-            "s3_secret_name": "dspa-s3-credentials",
-            "s3_endpoint": "http://minio.evalhub-postgres.svc.cluster.local:9000",
-            "s3_bucket": "mlpipeline",
+            "s3_secret_name": "ds-pipeline-s3-dspa",
             "verify_ssl": false
           },
           "model_parameters": {
