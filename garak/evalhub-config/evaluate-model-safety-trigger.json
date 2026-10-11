@@ -21,6 +21,11 @@
             "s3_secret_name": "ds-pipeline-s3-dspa",
             "verify_ssl": false
           },
+          "garak_config": {
+            "system": {
+              "parallel_attempts": 16
+            }
+          },
           "model_parameters": {
             "max_tokens": 4000
           },
