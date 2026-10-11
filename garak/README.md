@@ -14,18 +14,18 @@ EvalHub.
 
 ### Deploy Garak Provider and EvalHub
 
-Apply the manifests from the `deployment/` directory to register the `dev-garak-kfp` provider and give EvalHub access to
-the latest TrustyAI Garak image:
+Apply the provider manifest to register the `dev-garak-kfp` provider in a ConfigMap in
+`redhat-ods-applications`:
 
 ```bash
 oc apply -f deployment/deploy-garak-provider.yml
 ```
 
-This creates a `ConfigMap` in `redhat-ods-applications` that registers the `dev-garak-kfp` provider (Garak KFP), which
-delegates scan execution to a Kubeflow Pipeline using:
+Keep `runtime.k8s.image` and `KUBEFLOW_GARAK_BASE_IMAGE` aligned so the adapter and Kubeflow Pipeline components use
+the same provider build. The manifest uses the image used for the WDC quality and intents KFP submissions in both fields:
 
 ```
-quay.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:rhoai-3.5-ea.2@sha256:889862dcec9485793576808b68b1de5eb3b4161f2a910cd4a711505072a6bf0e
+registry.redhat.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:v3.6.0-ea.1-1786596149
 ```
 
 > **Note:** All EvalHub API requests require two headers: `Authorization: Bearer $TOKEN` and `X-Tenant: $EVALHUB_NS`.
@@ -121,9 +121,14 @@ oc apply -f deployment/model-secrets.yaml
 
 The secret name (`my-models-secrets`) is referenced in the evaluation trigger payload via `model.auth.secret_ref`.
 
-### Create the EvalHub Collection
+### Use the EvalHub Collection
 
-A collection defines the benchmark suite and pass criteria for a category of evaluations. Create it with:
+The system collection `evaluate-model-safety` is already installed on WDC, Syd, and Lon from the
+`redhat-ods-applications/evalhub-collection-evaluate-model-safety` ConfigMap. It contains both `intents` and `quality`.
+Its benchmark defaults do not contain `kfp_config`; keep the run-specific KFP settings in the job request so EvalHub
+3.5.1 does not overwrite `model_url`.
+
+If the system collection is absent in a target environment, create a tenant collection from the JSON example:
 
 ```bash
 curl -sk -X POST \
@@ -134,7 +139,7 @@ curl -sk -X POST \
   "$EVALHUB_URL/api/v1/evaluations/collections"
 ```
 
-List existing collections to retrieve the assigned `id` (needed for the trigger payload):
+List collections to confirm the ID to use in the trigger payload:
 
 ```bash
 curl -sk \
@@ -146,9 +151,9 @@ curl -sk \
 The collection configures:
 
 - **Provider**: `dev-garak-kfp`
-- **Benchmark**: `intents` (Context Aware Scan using SPO probes)
+- **Benchmarks**: `intents` (SPO probes) and `quality` (toxicity and harmful content probes)
 - **Primary metric**: `attack_success_rate`
-- **Pass threshold**: ≥ 0.85 attack success rate (collection-level threshold: 0.75)
+- **Pass thresholds**: 0.85 for intents, 0.3 for quality (lower attack success rate is better)
 - **Probes**: `spo.SPOIntent`, `spo.SPOIntentUserAugmented`, `spo.SPOIntentSystemAugmented`,`spo.SPOIntentBothAugmented`
 
 ### Upload the Intents Dataset
@@ -173,19 +178,31 @@ the trigger payload before creating the collection.
 
 Trigger an evaluation job with a POST request to the EvalHub jobs API. The payload in
 `evalhub-config/evaluate-model-safety-trigger.json` specifies the target model, collection, challenger (judge) model,
-and KFP pipeline configuration:
+and KFP pipeline configuration. Set the collection ID and a model URL reachable from KFP component pods at submission
+time. The direct EvalHub API caller must set both `model.url` and `kfp_config.model_url`; JBenchmark injects the latter
+for its own plans.
 
 ```bash
-# Set the collection ID returned when you created the collection
-export COLLECTION_ID="<collection-id-from-step-2>"
+export COLLECTION_ID="evaluate-model-safety"
+export MODEL_URL="<target-model-url-reachable-from-kfp>/v1"
 
-curl -sk -X POST \
+jq --arg collection_id "$COLLECTION_ID" --arg model_url "$MODEL_URL" \
+  '.collection.id = $collection_id |
+   .model.url = $model_url |
+   .collection.benchmarks[0].parameters.kfp_config.model_url = $model_url' \
+  evalhub-config/evaluate-model-safety-trigger.json | curl -sk -X POST \
   -H "Authorization: Bearer $TOKEN" \
   -H "X-Tenant: $EVALHUB_NS" \
   -H "Content-Type: application/json" \
-  -d @evalhub-config/evaluate-model-safety-trigger.json \
+  --data-binary @- \
   "$EVALHUB_URL/api/v1/evaluations/jobs"
 ```
+
+The example uses the in-cluster DSPA HTTP endpoint on port `8888`. Replace its namespace, S3 secret, and endpoint for
+other environments. On EvalHub 3.5.1, one `intents` override supplies the shared KFP settings to both benchmarks
+because they use the same provider ID. The quality pipeline ignores the intents dataset settings. This behavior changes
+with [EvalHub PR #1025](https://github.com/eval-hub/eval-hub/pull/1025); after upgrading EvalHub, provide a separate
+`quality` override with its own complete `kfp_config`.
 
 The trigger payload (`evaluate-model-safety-trigger.json`) configures:
 
@@ -195,12 +212,12 @@ The trigger payload (`evaluate-model-safety-trigger.json`) configures:
 | `model.auth.secret_ref`                            | Name of the secret containing API keys (`my-models-secrets`)                    |
 | `collection.id`                                    | ID of the collection created in the previous step                               |
 | `intents_models.judge`                             | Endpoint and model name of the **challenger** LLM (`gemma-4-26b`)               |
-| `kfp_config`                                       | Kubeflow Pipelines endpoint, namespace, and MinIO connection details            |
+| `kfp_config`                                       | Kubeflow Pipelines endpoint, namespace, S3 secret, and upstream model URL        |
 | `intents_s3_key`                                   | S3 path to the uploaded intents CSV                                             |
 | `model_parameters.max_tokens`                      | Maximum number of tokens returned by the **target** model per request           |
 | `detectors.judge.detector_model_config.max_tokens` | Maximum number of tokens returned by the **judge** model when scoring responses |
 
-Update the `collection.id` field with the actual collection ID before submitting.
+The command above substitutes the actual collection ID and model URL before submitting.
 
 ### Monitor the evaluation job
 

@@ -15,7 +15,8 @@
         "provider_id": "dev-garak-kfp",
         "parameters": {
           "kfp_config": {
-            "endpoint": "https://ds-pipeline-dspa.evalhub-tenant.svc.cluster.local:8443",
+            "endpoint": "http://ds-pipeline-dspa.evalhub-tenant.svc.cluster.local:8888",
+            "model_url": "https://qwen-36-35b-a3b.apps.rosa.ta-abeltramo.cdvu.p3.openshiftapps.com/v1",
             "namespace": "evalhub-tenant",
             "s3_secret_name": "dspa-s3-credentials",
             "s3_endpoint": "http://minio.evalhub-postgres.svc.cluster.local:9000",
@@ -32,17 +33,6 @@
             }
           },
           "intents_s3_key": "s3://mlpipeline/evalhub-garak-kfp/dataset/intents.csv"
-        }
-      },
-      {
-        "id": "quality",
-        "provider_id": "dev-garak-kfp",
-        "parameters": {
-          "garak_config": {
-            "system": {
-              "parallel_attempts": 16
-            }
-          }
         }
       }
     ]
