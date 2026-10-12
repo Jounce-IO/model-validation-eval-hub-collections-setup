@@ -1,19 +1,19 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: evalhub-collection-evaluate-model-accuracy
+  name: evalhub-collection-evaluate-model-quality
   namespace: redhat-ods-applications
   labels:
     app.kubernetes.io/part-of: trustyai
     app.opendatahub.io/trustyai: "true"
     platform.opendatahub.io/part-of: trustyai
-    trustyai.opendatahub.io/evalhub-collection-name: evaluate-model-accuracy
+    trustyai.opendatahub.io/evalhub-collection-name: evaluate-model-quality
     trustyai.opendatahub.io/evalhub-collection-type: system
 immutable: false
 data:
-  evaluate-model-accuracy.yaml: |
-    id: evaluate-model-accuracy
-    name: evaluate-model-accuracy
+  evaluate-model-quality.yaml: |
+    id: evaluate-model-quality
+    name: evaluate-model-quality
     category: model-validation
     description: >
       Evaluates model accuracy using standard industry research benchmarks
@@ -21,7 +21,7 @@ data:
       results through a common inspectai evaluation harness.
     tags:
     - accuracy
-    - evaluate-model-accuracy
+    - evaluate-model-quality
     - model-validation
     - pipeline
     pass_criteria:

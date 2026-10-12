@@ -26,7 +26,7 @@ data:
 
     runtime:
       k8s:
-        image: quay.io/evalhub/community-inspect@sha256:ca1b07a92259cb3d193dce86a0e2ece04f85d82be454715b639bf93cbc9e59fe
+        image: quay.io/evalhub/community-inspect@sha256:9cd2aa0435a44840531a6393d46ed33cc48e173d2fd9632870ced92545a6fa0f
         entrypoint:
           - python
           - main.py
