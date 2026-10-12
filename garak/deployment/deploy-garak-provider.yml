@@ -14,7 +14,7 @@ data:
     type: builtin
     runtime:
       k8s:
-        image: registry.redhat.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:v3.6.0-ea.1-1786596149
+        image: registry.redhat.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:v3.5.1@sha256:09da432b3bea5dd5254d23a2c3d205b3f19d186fe17665628044ed73b0904cd8
         entrypoint:
         - python
         - -m
@@ -25,7 +25,7 @@ data:
         memory_limit: 1Gi
         env:
         - name: KUBEFLOW_GARAK_BASE_IMAGE
-          value: registry.redhat.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:v3.6.0-ea.1-1786596149
+          value: registry.redhat.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:v3.5.1@sha256:09da432b3bea5dd5254d23a2c3d205b3f19d186fe17665628044ed73b0904cd8
       local: null
     benchmarks:
     - id: quick

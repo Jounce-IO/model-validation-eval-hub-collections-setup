@@ -22,10 +22,10 @@ oc apply -f deployment/deploy-garak-provider.yml
 ```
 
 Keep `runtime.k8s.image` and `KUBEFLOW_GARAK_BASE_IMAGE` aligned so the adapter and Kubeflow Pipeline components use
-the same provider build. The manifest uses the image used for the WDC quality and intents KFP submissions in both fields:
+the same provider build. The manifest pins the image used by the successful Syd quality and intents scans in both fields:
 
 ```
-registry.redhat.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:v3.6.0-ea.1-1786596149
+registry.redhat.io/rhoai/odh-trustyai-garak-lls-provider-dsp-rhel9:v3.5.1@sha256:09da432b3bea5dd5254d23a2c3d205b3f19d186fe17665628044ed73b0904cd8
 ```
 
 > **Note:** All EvalHub API requests require two headers: `Authorization: Bearer $TOKEN` and `X-Tenant: $EVALHUB_NS`.
